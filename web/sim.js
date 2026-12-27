@@ -13,16 +13,17 @@
     pick(a) { return Math.max(1, Math.round(a[Math.floor(this.r() * a.length)])); }
     lane(s, p) { let l = this.lanes[s].get(p); if (!l) this.lanes[s].set(p, l = new Lane()); return l; }
     tell(type, s, o, sh) { if (this.on) this.on(type, s, o, sh, this.t); }
-    add(s, px, sh, extra) { const o = Object.assign({ id: this.id++, px, sh, full: sh, s, t: this.t }, extra); const l = this.lane(s, px); l.q.push(o); l.sh += sh; this.tell('A', s, o, sh); return o; }
+    add(s, px, sh, extra) { const o = Object.assign({ id: this.id++, px, sh, full: sh, s, t: this.t }, extra); const l = this.lane(s, px); l.q.push(o); if (!o.me) { l.sh += sh; this.tell('A', s, o, sh); } return o; }
     // put an order at a chosen spot in the line (only for the "what if you were first" button)
-    insert(s, px, sh, k, extra) { const o = Object.assign({ id: this.id++, px, sh, full: sh, s, t: this.t }, extra); const l = this.lane(s, px); l.q.splice(k, 0, o); l.sh += sh; return o; }
+    insert(s, px, sh, k, extra) { const o = Object.assign({ id: this.id++, px, sh, full: sh, s, t: this.t }, extra); const l = this.lane(s, px); l.q.splice(k, 0, o); if (!o.me) l.sh += sh; return o; }
     fill(s, px, total) { while (total > 0) { const k = Math.min(total, this.pick(this.f.join_size)); this.add(s, px, k); total -= k; } }
-    cut(s, o, sh, type) { const l = this.lane(s, o.px); sh = Math.min(sh, o.sh); o.sh -= sh; l.sh -= sh; if (o.sh <= 0) l.q.splice(l.q.indexOf(o), 1); this.tell(type, s, o, sh); return sh; }
+    cut(s, o, sh, type) { const l = this.lane(s, o.px); sh = Math.min(sh, o.sh); o.sh -= sh; if (!o.me) l.sh -= sh; if (o.sh <= 0) l.q.splice(l.q.indexOf(o), 1); this.tell(type, s, o, sh); return sh; }
     cancel(o) { if (o.sh > 0) this.cut(o.s, o, o.sh, 'D'); this.settle(); }
-    trade(s, sh) { this.hit[s] = this.t; this.tell('T', s, null, sh); const px = this.best[s]; while (sh > 0) { const l = this.lane(s, px); if (!l.q.length) break; sh -= this.cut(s, l.q[0], sh, 'E'); } this.settle(); }
+    trade(s, sh) { this.hit[s] = this.t; this.tell('T', s, null, sh); const px = this.best[s]; while (sh > 0) { const o = this.lane(s, px).q.find(o => !o.me); if (!o) break; sh -= this.cut(s, o, sh, 'E'); } this.settle(); }
+    empty(s, p) { const l = this.lanes[s].get(p); return !l || l.sh <= 0; }
     settle() { // after a line empties, the best price moves back until the gap is refilled
-      for (const s of [0, 1]) { let moved = false; while (!this.lane(s, this.best[s]).q.length) { this.best[s] += s ? 1 : -1; moved = true; if (!this.lane(s, this.best[s]).q.length) this.fill(s, this.best[s], this.pick(this.f.line)); } if (moved) this.gap = s; }
-      for (const s of [0, 1]) for (let d = 1; d < 12; d++) { const p = this.best[s] + (s ? d : -d); if (!this.lane(s, p).q.length) this.fill(s, p, this.pick(this.f.line)); }
+      for (const s of [0, 1]) { let moved = false; while (this.empty(s, this.best[s])) { this.best[s] += s ? 1 : -1; moved = true; if (this.empty(s, this.best[s])) this.fill(s, this.best[s], this.pick(this.f.line)); } if (moved) this.gap = s; }
+      for (const s of [0, 1]) for (let d = 1; d < 12; d++) { const p = this.best[s] + (s ? d : -d); if (this.empty(s, p)) this.fill(s, p, this.pick(this.f.line)); }
       for (const s of [0, 1]) for (const p of this.lanes[s].keys()) if (!this.lane(s, p).q.length) this.lanes[s].delete(p);
     }
     // 0 quiet, 1 this side was hit within a second, 2 the other side was, 3 this side was hit within 50 ms

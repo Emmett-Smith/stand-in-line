@@ -33,8 +33,8 @@ int main(int c,char**v){
  
   auto place=[&](int s,int bp,int pl,int64_t acc,uint32_t j,uint64_t t){ Level&l=b.L[s][bp]; Probe p{}; p.join=j; p.sd=s; p.px=bp; p.place=pl; p.ahead=acc; p.need=100; p.t0=t; p.live=true; p.moment=moment; p.rec=O.size();
     O.push_back({moment,(uint8_t)s,(uint8_t)pl,0,bp,t,0,NAN,NAN,NAN,0,0,(int32_t)acc,(int32_t)l.sh}); P.push_back(p); live.push_back(P.size()-1); if(keep) record(P.back(),t); };
-  // places 5-9: a new line has just formed at a better price; join its end after 0.1, 1, 10, 100 or 1000 milliseconds
-  struct Late { uint64_t t; int s,px,moment; }; std::vector<Late> wait[5]; size_t wp[5]={0}; const uint64_t delay[5]={100000,1000000,10000000,100000000,SEC}; int was[2]={0,0}; uint64_t lastborn[2]={0,0}; const uint64_t gap=(c>8?atoi(v[8]):5)*SEC;
+  // places 5-9: a new line has just formed at a better price; join its end after 0.1 ms, 1 ms, 0.01 ms, 100 ms or 1 s (in that order)
+  struct Late { uint64_t t; int s,px,moment; }; std::vector<Late> wait[5]; size_t wp[5]={0}; const uint64_t delay[5]={100000,1000000,10000,100000000,SEC}; int was[2]={0,0}; uint64_t lastborn[2]={0,0}; const uint64_t gap=(c>8?atoi(v[8]):5)*SEC;
   for(size_t i=0;i<R.size();i++){ const Rec&r=R[i];
     if(r.t>lt){ // everything at the last instant is known: look at it now
       if(b.ok()){ double m=b.mid(); if(m!=lastmid){ if(lastmid) var.add(lt,(m-lastmid)*(m-lastmid)); lastmid=m; lastmove=lt; mids.push(lt,m);} 

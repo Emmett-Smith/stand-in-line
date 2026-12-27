@@ -29,7 +29,30 @@
     <label class="slide">Traders who know something <input type="range" id="news" min="0" max="150" step="5"><output id="newsv"></output></label>
   </div></div>
 </section>
-<main id="more"></main>
-<script src="three.js"></script><script src="flow.js"></script><script src="sim.js"></script><script src="value.js"></script><script src="model.js"></script><script src="scene.js"></script><script src="app.js"></script>
+<main>
+  <section><h2>What a trade earns, by where you stood</h2>
+    <p>Every imaginary order here stood in a real line on a real NASDAQ day. A trade usually starts at a loss, because the people who trade with you often know where the price is going. The exchange pays you back a small rebate for waiting. Move it and see who makes money.</p>
+    <label class="rebate">Rebate <input type="range" id="reb" min="0" max="35" value="20"> <output id="rebv"></output></label>
+    <div id="c1" class="chart"></div>
+    <p class="note" id="n1"></p></section>
+  <section><h2>The race is over in 30 millionths of a second</h2>
+    <p>When the price moves, a new line forms. For ten microseconds almost nobody is in it. Then everyone arrives at once. Light covers about 9 kilometres in the time it takes to fill.</p>
+    <div id="c2" class="chart"></div>
+    <p class="note">Each thin line is one stock on one day. The thick line is the middle one. 100% is the line's size after 1 millisecond.</p></section>
+  <section id="pred"><h2>People keep joining until the last place is worth nothing</h2><div id="c3" class="chart"></div><p id="ptext"></p></section>
+  <section><h2>How it works</h2><div class="cols">
+    <div><h3>Rebuild the line</h3><p>NASDAQ publishes sample files with every order, cancel and trade of a day. Replaying them gives the exact line at every price. As a check, every one of the ordinary trades hit the order at the very front.</p></div>
+    <div><h3>Stand in it</h3><p>An imaginary 100-share order joins at a chosen place. It moves up only when someone ahead really trades or leaves. It trades after 100 more shares go through behind it, or when the price goes past it.</p></div>
+    <div><h3>Price the place</h3><p>A place in line is like an American option: you can walk away at any moment. The model learns, from real paths, what staying is worth in each situation, the same way banks price those options.</p></div>
+    <div><h3>The hall above is simulated</h3><p>It copies how often people joined, left and traded in Bank of America stock on real days, given how long the lines were. NASDAQ's own order data is not on this page.</p></div>
+  </div></section>
+  <section><h2>What this leaves out</h2><ul id="limits">
+    <li>The orders are imaginary, so nobody reacts to them. That is fair for 100 shares, not for 100,000.</li>
+    <li>A trade is valued at the middle price 10 seconds later. Getting out again costs something too.</li>
+    <li>Only stocks with a one-cent gap and long lines are here. Most expensive stocks have neither.</li>
+    <li>This is one exchange of more than a dozen. A price can move elsewhere first.</li></ul></section>
+  <footer>Order book, line simulator, tree model and simulated exchange are written from scratch. <a href="https://threejs.org">three.js</a> draws the blocks. Data: <a href="https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/">NASDAQ's public sample files</a>. <a href="https://github.com/Emmett-Smith/stand-in-line">Code, rules and results</a>. Not trading advice.</footer>
+</main>
+<script src="three.js"></script><script src="flow.js"></script><script src="tape.js"></script><script src="sim.js"></script><script src="value.js"></script><script src="model.js"></script><script src="scene.js"></script><script src="app.js"></script><script src="results.js"></script><script src="charts.js"></script>
 </body>
 </html>
