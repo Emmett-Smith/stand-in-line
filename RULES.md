@@ -24,6 +24,21 @@
 
 **Being late.** Walking away takes 1 millisecond. A fill in that gap still counts. Also shown from 0 to 100 milliseconds.
 
-**What it has to beat.** (1) Always stay. (2) The rule traders use: leave when your side of the book gets thin compared with the other side, with the cut-off tuned on the building days.
+**What it has to beat.** (1) Always stay. (2) The best simple rule: leave when your side gets thin against the other side, or when more than some share of the line is still ahead. Both cut-offs are tuned on the building days.
 
-**Main score, set in advance.** Average cents per share per test order starting at the END of the line, model minus the thin-side rule, on the four final days. It passes if the gain is above zero with a 95% interval that excludes zero, resampling whole stock-days. Orders the model never joins count as zero, for both.
+## Predictions, written on December 27, 2026, before any final day was downloaded
+
+What I saw on four building days changed the question, so I am replacing the first main score (kept below) before opening anything.
+
+On those days a fill lost money before the exchange's rebate, and how much depended on the place. Joining a brand-new line within 1 millisecond lost 0.28 cents a share (0.24 to 0.32). NASDAQ's best published rebates were 0.29 to 0.305 cents in 2019, 2021 and 2025 ([2019](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2019-89), [2021](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2021-38), [2025](https://classic.nasdaqtrader.com/TraderNews.aspx?id=ETA2025-13)). Theory says people keep joining until the last place is worth nothing to the best-placed trader. So:
+
+1. **Main prediction: the last place in a new line breaks even at the best rebate.** Orders that join a new line 1 millisecond after it forms, held until filled or the price moves away, lose between 0.25 and 0.35 cents per filled share before rebate on the final days, and the 95% interval includes 0.30.
+2. **The front pays.** With a 0.20 cent rebate, the front of the line earns more than zero, interval above zero.
+3. **The place is what you pay for.** Front minus end, same stock and same moment, is above zero, interval above zero.
+4. **The model.** Its average over front, middle and end beats the best simple rule. On building days they were about equal, so I expect this one to be close and it may fail.
+
+A new line counts when the best price improves and the gap is one cent, at most once every 5 seconds per side. Price 10 seconds after the fill. Intervals resample whole stock-days, 10,000 times.
+
+## The first main score, replaced
+
+Average cents per share per test order starting at the end of the line, model minus the thin-side rule. On building days every simple rule for the end of the line did best by never joining, so this only asked whether the model could beat zero there.

@@ -1,5 +1,5 @@
 """Longstaff-Schwartz on a place in line: repeat { regress what staying earned on the state; leave wherever the forecast is below zero }.
-usage: learn.py BUILD_DAYS CHECK_DAYS [trees depth rate leaf train_horizon rounds]"""
+usage: learn.py DAYS [trees depth rate leaf train_horizon rounds]"""
 import sys, time
 from common import *
 rng = np.random.default_rng(7)
@@ -23,23 +23,28 @@ def ci(D, vals, place=None):
     s, n = np.array(s), np.array(n); b = np.random.default_rng(1).integers(0, len(s), (10000, len(s))); z = s[b].sum(1) / n[b].sum(1)
     return s.sum() / n.sum(), np.percentile(z, 2.5), np.percentile(z, 97.5), int((s > 0).sum()), len(s)
 
-def fit(A, m, B=(), rounds=4, horizon='pay10', verbose=True, **kw):
-    X = np.concatenate([d.X[d.rows] for d in A]).astype('f4')
+def simple(D, a, f):
+    """The traders' rule: leave when your side gets thin against the other side (a), or while too far back in the line (f)."""
+    return [d.run((d.X[:, 4] < a) | (d.X[:, 1] > f))[1] for d in D]
+GRID = [(a, f) for a in (0, .1, .2, .3, .4, .5) for f in (.02, .05, .1, .2, .4, 1.1)]
+
+def fit(A, m, B=(), rounds=2, horizon='pay10', verbose=True, **kw):
+    X = np.concatenate([d.X[d.rows] for d in A]).astype('f4'); f = lambda D: ' '.join(f'{x:+.4f}' for x in ci(D, [d.run()[1] for d in D])[:3])
     for d in list(A) + list(B): d.leave[:] = False
     for r in range(rounds):
-        t = time.time(); y = np.concatenate([d.run(h=horizon)[0][d.rows] for d in A]); train(X, y, m, **kw)
+        t = time.time(); train(X, np.concatenate([d.run(h=horizon)[0][d.rows] for d in A]), m, **kw)
         for d in list(A) + list(B): d.v = fpredict(d.X, m)
         # stay until the forecast falls below -patience; pick the patience that earned most on the building days
-        best = max(PAT, key=lambda c: ci(A, [d.run(d.v < -c)[1] for d in A])[0])
-        if verbose: print('   patience ', ' '.join(f"{c}:{ci(A,[d.run(d.v<-c)[1] for d in A])[0]:+.4f}/{ci(B,[d.run(d.v<-c)[1] for d in B])[0] if B else 0:+.4f}" for c in PAT))
+        tab = {c: ci(A, [d.run(d.v < -c)[1] for d in A])[0] for c in PAT}; best = max(tab, key=tab.get)
         for d in list(A) + list(B): d.leave = d.v < -best
-        if verbose:
-            f = lambda D: ' '.join(f'{x:+.4f}' for x in ci(D, [d.run()[1] for d in D])[:3])
-            print(f"round {r+1}  build {f(A)}  check {f(B) if B else ''}  {time.time()-t:.0f}s", flush=True)
-            for p in (0, 2, 4): print(f'      place {p}/4  build {ci(A, [d.run()[1] for d in A], p)[0]:+.4f}  check {ci(B, [d.run()[1] for d in B], p)[0] if B else 0:+.4f}')
-if __name__ == '__main__':
-    v = sys.argv[3:] + ['150', '4', '0.05', '5000', 'pay10', '4'][len(sys.argv) - 3:]
-    A = [Day(d, 25) for d in sys.argv[1].split(',')]; B = [Day(d) for d in sys.argv[2].split(',')]; print(sum(len(d.rows) for d in A), 'rows', v)
-    for D in (A, B):
-        for p in (None, 0, 2, 4): print([d.d for d in D], 'stay', '%+.4f %+.4f %+.4f' % ci(D, [d.run()[1] for d in D], p)[:3], '| place', p, 'thin side', {c: round(float(ci(D, [d.run(d.X[:, 4] < c)[1] for d in D], p)[0]), 4) for c in (.1, .2, .3, .4, .5, .6, .7)})
-    fit(A, f'{ROOT}/data/try.model', B, trees=int(v[0]), depth=int(v[1]), rate=float(v[2]), leaf=int(v[3]), horizon=v[4], rounds=int(v[5]))
+        if verbose: print(f"  round {r+1} patience {best} build {f(A)} check {f(B) if B else ''} {time.time()-t:.0f}s", flush=True)
+    return best
+if __name__ == '__main__':   # leave one building day out at a time
+    v = sys.argv[2:] + ['100', '4', '0.06', '5000', 'pay10', '2'][len(sys.argv) - 2:]; ds = sys.argv[1].split(','); D = [Day(d, 25) for d in ds]; got, sim, stay, front = [], [], [], []; print(v)
+    grid = {g: simple(D, *g) for g in GRID}
+    for i, d in enumerate(D):
+        A = D[:i] + D[i + 1:]; idx = [k for k in range(len(D)) if k != i]
+        fit(A, f'{ROOT}/data/try{i}.model', [d], trees=int(v[0]), depth=int(v[1]), rate=float(v[2]), leaf=int(v[3]), horizon=v[4], rounds=int(v[5])); got.append(d.run()[1])
+        g = max(GRID, key=lambda g: ci(A, [grid[g][k] for k in idx])[0]); sim.append(grid[g][i]); stay.append(d.run(np.zeros(len(d.T), bool))[1]); print(f"{d.d} model {ci([d],[got[-1]])[0]:+.4f} simple rule {g} {ci([d],[sim[-1]])[0]:+.4f} stay {ci([d],[stay[-1]])[0]:+.4f}", flush=True)
+    for n, x in (('model', got), ('simple', sim), ('stay', stay), ('model - simple', [a - b for a, b in zip(got, sim)])):
+        print(f"{n:15s}", *[f"place {p}: {'%+.4f [%+.4f %+.4f] %d/%d' % ci(D, x, p)} |" for p in (None, 0, 2, 4)])

@@ -10,17 +10,19 @@ ODT = np.dtype([('moment', 'i4'), ('side', 'u1'), ('place', 'u1'), ('end', 'u1')
                 ('pay1', 'f4'), ('pay10', 'f4'), ('pay60', 'f4'), ('first', 'u4'), ('n', 'u4'), ('ahead0', 'i4'), ('level0', 'i4')])
 
 def load(day):
-    """All test orders and their states for a day, states grouped by order."""
-    O, X, T, sym = [], [], [], []
-    base = 0
-    for f in sorted(glob.glob(f'{ROOT}/data/big/{day}/*.orders')):
-        p = f[:-7]; o = np.fromfile(f, ODT)
-        x = np.fromfile(p + '.states', 'f2').reshape(-1, NF); t = np.fromfile(p + '.times', 'u8'); w = np.fromfile(p + '.owner', 'u4')
-        k = np.argsort(w, kind='stable'); x, t = x[k], t[k]; del w, k
-        o['first'] = base + np.concatenate([[0], np.cumsum(o['n'])[:-1]]); base += len(t)
-        O.append(o); X.append(x); T.append(t); sym += [os.path.basename(p)] * len(o)
-    return np.concatenate(O), np.concatenate(X), np.concatenate(T), np.array(sym)
-
+    """All test orders and their states for a day, states grouped by order. Sorted once, then read from disk as needed."""
+    b = f'{ROOT}/data/big/{day}'
+    if not os.path.exists(b + '/S.npy'):
+        O, T, S, base = [], [], [], 0; fs = sorted(glob.glob(b + '/*.orders')); tot = sum(os.path.getsize(f[:-7] + '.owner') // 4 for f in fs)
+        X = np.lib.format.open_memmap(b + '/X.npy', 'w+', 'f2', (tot, NF))
+        for f in fs:
+            p = f[:-7]; o = np.fromfile(f, ODT); w = np.fromfile(p + '.owner', 'u4')
+            if not len(o): continue
+            k = np.argsort(w, kind='stable'); X[base:base + len(w)] = np.fromfile(p + '.states', 'f2').reshape(-1, NF)[k]; T.append(np.fromfile(p + '.times', 'u8')[k])
+            o['first'] = base + np.concatenate([[0], np.cumsum(o['n'])[:-1]]); base += len(w); O.append(o); S += [os.path.basename(p)] * len(o)
+        X.flush(); np.save(b + '/O.npy', np.concatenate(O)); np.save(b + '/T.npy', np.concatenate(T)); np.save(b + '/S.npy', np.array(S))
+        for f in fs: os.remove(f[:-7] + '.states')
+    return np.load(b + '/O.npy'), np.load(b + '/X.npy', mmap_mode='r'), np.load(b + '/T.npy'), np.load(b + '/S.npy')
 
 @njit(cache=True)
 def follow(first, n, filled, t1, pay, T, leave, late):
