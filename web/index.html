@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stand in line</title>
+<meta name="description" content="On a stock exchange, orders wait in line. Take a place, watch it move, and see what it was worth.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="stage">
+  <div id="view"><canvas id="gl" aria-label="3D view of two lines of orders, buyers on the left and sellers on the right"></canvas>
+  <div id="tags" aria-hidden="true"></div></div>
+  <header><h1>Stand in line</h1><p>Orders to buy or sell a stock wait in line. The front of the line makes money. The back loses it. Take a place and see.</p></header>
+  <aside id="ticket" hidden>
+    <div id="tside"></div>
+    <div class="big"><b id="tahead"></b><span id="taheadw"></span></div>
+    <div id="tworth"></div>
+    <canvas id="tline" width="440" height="110" aria-label="What the place has been worth since you joined"></canvas>
+    <button id="leave">Leave the line</button>
+  </aside>
+  <div id="result" role="status" hidden></div>
+  <div id="foot">
+  <dl id="score"><div><dt>Your orders</dt><dd id="s1">none yet</dd></div><div><dt>If you had always stayed</dt><dd id="s2">none yet</dd></div></dl>
+  <div id="bar">
+    <span class="seg" id="place" role="group" aria-label="Where to stand"><button data-v="4" aria-pressed="true">At the end</button><button data-v="2">Halfway</button><button data-v="0">At the front</button></span>
+    <button id="buy" class="join">Join the buyers</button><button id="sell" class="join">Join the sellers</button>
+    <label class="check"><input type="checkbox" id="auto"> Let the model decide when to leave</label>
+    <span class="seg" id="speed" role="group" aria-label="Speed"><button data-v="1">1×</button><button data-v="5" aria-pressed="true">5×</button><button data-v="20">20×</button></span>
+    <label class="slide">Traders who know something <input type="range" id="news" min="0" max="150" step="5"><output id="newsv"></output></label>
+  </div></div>
+</section>
+<main id="more"></main>
+<script src="three.js"></script><script src="flow.js"></script><script src="sim.js"></script><script src="value.js"></script><script src="model.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body>
+</html>
