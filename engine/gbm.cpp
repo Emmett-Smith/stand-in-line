@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <thread>
 #include <functional>
-using namespace std; const int NT=4;
+using namespace std; const int NT=2;
 static vector<float> rd(const char*f,size_t n){ vector<float> v(n); FILE*g=fopen(f,"rb"); if(!g||fread(v.data(),4,n,g)!=n){fprintf(stderr,"cannot read %s\n",f);exit(2);} fclose(g); return v; }
 static void par(int n,function<void(int)> f){ vector<thread> t; for(int k=0;k<NT;k++) t.emplace_back([&,k]{ for(int i=k;i<n;i+=NT) f(i); }); for(auto&x:t) x.join(); }
 struct Node { int f=-1; float cut=0; int l=-1,r=-1; float val=0; };
