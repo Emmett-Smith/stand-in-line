@@ -1,0 +1,7 @@
+raw/
+engine/extract
+engine/sim
+__pycache__/
+*.o
+data/big/
+engine/gbm
