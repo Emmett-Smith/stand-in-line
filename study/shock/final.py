@@ -66,6 +66,8 @@ A, B = fast(f"{OUT}/all_now.m"), fast(f"{OUT}/test.m")
 ok = ~np.eye(S, dtype=bool) & (A > 0) & (B > 0)
 rank = lambda x: np.argsort(np.argsort(x)).astype(float)
 out["pairs"] = dict(n=int(ok.sum()), rank=round(float(np.corrcoef(rank(A[ok]), rank(B[ok]))[0, 1]), 4))
+near, same = partners(read(f"{OUT}/test.m")[0] * W)
+out["partners"] = dict(near=near, same=same, of=len(near))
 json.dump(out, open(f"{OUT}/final.json", "w"), indent=1)
 w = out["way"]
 P = {
@@ -76,6 +78,7 @@ P = {
     "3 100 ms late": w["100ms"]["model"][0] >= 0.55 and w["100ms"]["gap"][1] > 0,
     "4 count": all(abs(r["all_now"]["expected"] / r["moves"] - 1) <= 0.25 for r in out["days"].values()),
     "5 pairs": out["pairs"]["rank"] >= 0.6,
+    "6 industries": out["partners"]["same"] >= 9,
 }
 print(json.dumps(out, indent=1))
 print(P)

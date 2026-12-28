@@ -89,3 +89,19 @@ def rules(M, late=0):
 
 
 hit = lambda g, d: np.where(g == 0, 0.5, g == d)
+
+GROUPS = [["NVDA", "AMD", "MU", "INTC"], ["BAC", "C", "WFC"], ["T", "VZ", "CMCSA"], ["KO", "KHC"]]
+
+
+def closeness(P):
+    """How much more two stocks follow each other within 10 ms than their overall activity would suggest."""
+    F = P[:, :, 0, :7].sum(-1) * ~np.eye(S, dtype=bool)
+    L = F / (F.sum(1, keepdims=True) @ F.sum(0, keepdims=True) / F.sum() + 1e-12)
+    return np.sqrt((L + 0.05) * (L.T + 0.05)) * ~np.eye(S, dtype=bool)
+
+
+def partners(P):
+    """For the stocks in GROUPS: is the closest partner in the same group?"""
+    L = closeness(P)
+    near = {s: SY[int(np.argmax(L[SY.index(s)]))] for g in GROUPS for s in g}
+    return near, sum(near[s] in g for g in GROUPS for s in g)

@@ -28,6 +28,9 @@
 3. Late is still useful: ignoring the last 100 milliseconds, it still gets at least 55% right and beats the best simple rule given the same delay, interval above zero.
 4. The number of moves it expects is within 25% of the number that happen, on each day.
 5. The map of who follows whom lasts: the strength of all pairs within 10 milliseconds, fitted on 2025 and refitted on 2026, has a rank correlation of at least 0.6. Between neighbouring days it is 0.88, and across two to six years 0.37 to 0.49.
+6. The map finds industries from timing alone. Before looking at 2026 I named four groups: chips (NVDA, AMD, MU, INTC), banks (BAC, C, WFC), telecom and cable (T, VZ, CMCSA), food (KO, KHC). Refitted on the 2026 days, the closest partner of at least 9 of these 12 stocks is in its own group. Luck would give about 1. On 2025 it was 11.
+
+"Closest" means the pushes between two stocks within 10 milliseconds, both ways, divided by what their overall activity would suggest.
 
 Intervals resample ten-minute blocks, 10,000 times.
 
