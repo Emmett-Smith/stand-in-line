@@ -1,0 +1,303 @@
+{
+ "fit": [
+  "2025-12-08",
+  "2025-12-09"
+ ],
+ "test": [
+  "2026-05-15",
+  "2026-05-18",
+  "2026-06-12"
+ ],
+ "days": {
+  "2026-05-15": {
+   "moves": 359806,
+   "none": {
+    "bits": -2.6232,
+    "expected": 171938,
+    "who_and_way": 0.058,
+    "credit": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "own": {
+    "bits": 0.0399,
+    "expected": 298655,
+    "who_and_way": 0.2136,
+    "credit": [
+     0.1875,
+     0.8127,
+     0.0,
+     0.0
+    ]
+   },
+   "all_now": {
+    "bits": 0.3797,
+    "expected": 329551,
+    "who_and_way": 0.2174,
+    "credit": [
+     0.0665,
+     0.6231,
+     0.0301,
+     0.2803
+    ]
+   },
+   "way": 0.6256
+  },
+  "2026-05-18": {
+   "moves": 475351,
+   "none": {
+    "bits": -2.5051,
+    "expected": 171938,
+    "who_and_way": 0.06,
+    "credit": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "own": {
+    "bits": 0.4791,
+    "expected": 382891,
+    "who_and_way": 0.2117,
+    "credit": [
+     0.1541,
+     0.8462,
+     0.0,
+     0.0
+    ]
+   },
+   "all_now": {
+    "bits": 0.9123,
+    "expected": 432812,
+    "who_and_way": 0.2166,
+    "credit": [
+     0.0479,
+     0.6208,
+     0.0383,
+     0.293
+    ]
+   },
+   "way": 0.6365
+  },
+  "2026-06-12": {
+   "moves": 489027,
+   "none": {
+    "bits": -2.6401,
+    "expected": 171938,
+    "who_and_way": 0.0477,
+    "credit": [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "own": {
+    "bits": 0.1575,
+    "expected": 378371,
+    "who_and_way": 0.1881,
+    "credit": [
+     0.1651,
+     0.8352,
+     0.0,
+     0.0
+    ]
+   },
+   "all_now": {
+    "bits": 0.6875,
+    "expected": 435309,
+    "who_and_way": 0.1939,
+    "credit": [
+     0.0492,
+     0.5849,
+     0.0544,
+     0.3115
+    ]
+   },
+   "way": 0.6511
+  }
+ },
+ "own_way": [
+  0.5151,
+  0.5131,
+  0.517
+ ],
+ "way": {
+  "now": {
+   "model": [
+    0.6389,
+    0.6315,
+    0.6471
+   ],
+   "best_rule": "majority of moves in the last 10 ms",
+   "rule": [
+    0.5969,
+    0.5926,
+    0.6011
+   ],
+   "gap": [
+    0.042,
+    0.0365,
+    0.0485
+   ],
+   "rules": {
+    "same way as the last move of any stock": 0.5963,
+    "bounce back from its own last move": 0.5123,
+    "same way as QQQ last went": 0.5742,
+    "majority of moves in the last 10 ms": 0.5969,
+    "majority of moves in the last 1 s": 0.5842
+   }
+  },
+  "100us": {
+   "model": [
+    0.6474,
+    0.6403,
+    0.655
+   ],
+   "best_rule": "same way as the last move of any stock",
+   "rule": [
+    0.6057,
+    0.6002,
+    0.6116
+   ],
+   "gap": [
+    0.0417,
+    0.0395,
+    0.0442
+   ],
+   "rules": {
+    "same way as the last move of any stock": 0.6057,
+    "bounce back from its own last move": 0.5078,
+    "same way as QQQ last went": 0.5737,
+    "majority of moves in the last 10 ms": 0.5936,
+    "majority of moves in the last 1 s": 0.5839
+   }
+  },
+  "1ms": {
+   "model": [
+    0.6389,
+    0.6318,
+    0.6467
+   ],
+   "best_rule": "same way as the last move of any stock",
+   "rule": [
+    0.5919,
+    0.5856,
+    0.5988
+   ],
+   "gap": [
+    0.047,
+    0.0455,
+    0.0486
+   ],
+   "rules": {
+    "same way as the last move of any stock": 0.5919,
+    "bounce back from its own last move": 0.5168,
+    "same way as QQQ last went": 0.5697,
+    "majority of moves in the last 10 ms": 0.5672,
+    "majority of moves in the last 1 s": 0.5791
+   }
+  },
+  "10ms": {
+   "model": [
+    0.6133,
+    0.6066,
+    0.6207
+   ],
+   "best_rule": "same way as the last move of any stock",
+   "rule": [
+    0.57,
+    0.5643,
+    0.5762
+   ],
+   "gap": [
+    0.0433,
+    0.0414,
+    0.0453
+   ],
+   "rules": {
+    "same way as the last move of any stock": 0.57,
+    "bounce back from its own last move": 0.5169,
+    "same way as QQQ last went": 0.5598,
+    "majority of moves in the last 10 ms": 0.5355,
+    "majority of moves in the last 1 s": 0.5693
+   }
+  },
+  "100ms": {
+   "model": [
+    0.5682,
+    0.5623,
+    0.5749
+   ],
+   "best_rule": "majority of moves in the last 1 s",
+   "rule": [
+    0.5502,
+    0.5441,
+    0.5573
+   ],
+   "gap": [
+    0.0179,
+    0.0166,
+    0.0193
+   ],
+   "rules": {
+    "same way as the last move of any stock": 0.5362,
+    "bounce back from its own last move": 0.5102,
+    "same way as QQQ last went": 0.5423,
+    "majority of moves in the last 10 ms": 0.5085,
+    "majority of moves in the last 1 s": 0.5502
+   }
+  },
+  "1s": {
+   "model": [
+    0.5084,
+    0.5064,
+    0.5106
+   ],
+   "best_rule": "majority of moves in the last 1 s",
+   "rule": [
+    0.5158,
+    0.5135,
+    0.5184
+   ],
+   "gap": [
+    -0.0074,
+    -0.0096,
+    -0.0054
+   ],
+   "rules": {
+    "same way as the last move of any stock": 0.5065,
+    "bounce back from its own last move": 0.5043,
+    "same way as QQQ last went": 0.5113,
+    "majority of moves in the last 10 ms": 0.5013,
+    "majority of moves in the last 1 s": 0.5158
+   }
+  }
+ },
+ "pairs": {
+  "n": 756,
+  "rank": 0.8134
+ },
+ "partners": {
+  "near": {
+   "NVDA": "QQQ",
+   "AMD": "MU",
+   "MU": "INTC",
+   "INTC": "MU",
+   "BAC": "WFC",
+   "C": "BAC",
+   "WFC": "BAC",
+   "T": "VZ",
+   "VZ": "T",
+   "CMCSA": "T",
+   "KO": "KHC",
+   "KHC": "KO"
+  },
+  "same": 11,
+  "of": 12
+ }
+}

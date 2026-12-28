@@ -1,0 +1,144 @@
+#ticket {
+  width: 270px;
+}
+#ticket .big b {
+  font-size: 58px;
+}
+#who {
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.2;
+}
+#tally {
+  margin-top: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+#hit {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+#hit li {
+  display: grid;
+  grid-template-columns: 3.4em 1fr 2.4em;
+  align-items: center;
+  gap: 8px;
+  height: 21px;
+}
+#hit i {
+  display: block;
+  height: 8px;
+  background: #fff;
+  border-radius: 1px;
+}
+#hit li span:last-child {
+  text-align: right;
+}
+#up {
+  background: var(--buy);
+}
+#down {
+  background: var(--sell);
+}
+.pick {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+.pick select {
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 9px 10px;
+  max-width: 15rem;
+}
+#tags .stock {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+#tags .stock.src {
+  color: var(--youdark);
+  font-size: 19px;
+}
+#tags .group {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--soft);
+  opacity: 0.75;
+}
+@media (max-width: 760px) {
+  #ticket {
+    width: auto;
+  }
+  #tags .stock {
+    font-size: 11px;
+  }
+  #tags .stock.src {
+    font-size: 14px;
+  }
+  #tags .group {
+    display: none;
+  }
+  #hit {
+    display: none;
+  }
+}
+#tags span {
+  text-shadow:
+    0 0 3px var(--floor),
+    0 0 3px var(--floor),
+    0 0 5px var(--floor);
+}
+.share {
+  font-size: 26px;
+  font-weight: 700;
+}
+.ruleline {
+  fill: none;
+  stroke: #7d8d87;
+  stroke-width: 2.5;
+}
+.yearline {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+#preds {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 17px;
+}
+#preds th {
+  text-align: left;
+  font-size: 15px;
+  color: var(--soft);
+  font-weight: 600;
+  padding: 0 16px 6px 0;
+}
+#preds td {
+  padding: 10px 16px 10px 0;
+  border-top: 1px solid #dfe6e2;
+  vertical-align: top;
+}
+#preds td:nth-child(2) {
+  font-weight: 700;
+}
+.held {
+  color: var(--buy);
+  font-weight: 700;
+}
+.failed {
+  color: var(--youdark);
+  font-weight: 700;
+}
+#c2 + .note {
+  margin-top: 14px;
+}

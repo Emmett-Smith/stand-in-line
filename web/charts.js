@@ -3,7 +3,7 @@
   const F = RESULTS.final || RESULTS.build,
     NS = "http://www.w3.org/2000/svg",
     $ = (id) => document.getElementById(id),
-    cents = (v, d = 2) => (v < 0 ? "−" : "+") + Math.abs(v).toFixed(d) + "¢";
+    cents = (v, d = 2) => (Math.abs(v) < 0.5 * 10 ** -d ? "" : v < 0 ? "−" : "+") + Math.abs(v).toFixed(d) + "¢";
   const el = (p, t, a, x) => {
     const e = document.createElementNS(NS, t);
     for (const k in a) e.setAttribute(k, a[k]);
@@ -150,7 +150,7 @@
     box.innerHTML = "";
     const small = box.clientWidth < 620,
       W = small ? 380 : 940,
-      H = 190,
+      H = RESULTS.second ? 229 : 190,
       L = small ? 62 : 150,
       X = (v) => L + (v / 0.5) * (W - L - 20),
       s = el(box, "svg", { viewBox: `0 0 ${W} ${H}`, role: "group" }),
@@ -158,8 +158,9 @@
         ["2019", RESULTS.build.by_year["2019"], small ? "" : "while building"],
         ["2021", F.by_year["2021"], small ? "" : "sealed"],
         ["2025", F.by_year["2025"], small ? "" : "sealed"],
+        ...(RESULTS.second ? [["2026", RESULTS.second.new_line_1ms, small ? "" : "sealed later"]] : []),
       ];
-    el(s, "rect", { x: X(0.29), width: X(0.305) - X(0.29), y: 24, height: 122, class: "band" });
+    el(s, "rect", { x: X(0.29), width: X(0.305) - X(0.29), y: 24, height: H - 68, class: "band" });
     el(
       s,
       "text",
@@ -167,8 +168,13 @@
       "Best rebates NASDAQ paid",
     );
     for (const v of [0, 0.1, 0.2, 0.3, 0.4, 0.5]) {
-      el(s, "line", { x1: X(v), x2: X(v), y1: 24, y2: 146, class: v ? "grid" : "zero" });
-      el(s, "text", { x: X(v), y: 166, class: "ax", "text-anchor": "middle" }, v ? v.toFixed(1) + "¢" : "0");
+      el(s, "line", { x1: X(v), x2: X(v), y1: 24, y2: H - 44, class: v ? "grid" : "zero" });
+      el(
+        s,
+        "text",
+        { x: X(v), y: H - 24, class: "ax", "text-anchor": "middle" },
+        v ? v.toFixed(1) + "¢" : "0",
+      );
     }
     rows.forEach(([y, [m, a, b], w], i) => {
       const cy = 46 + i * 39,
@@ -185,7 +191,7 @@
     el(
       s,
       "text",
-      { x: X(0.25), y: 187, class: "ax", "text-anchor": "middle" },
+      { x: X(0.25), y: H - 3, class: "ax", "text-anchor": "middle" },
       "Cost per share traded, before rebate",
     );
   }
@@ -241,6 +247,80 @@
       small ? "Best places" : "Best places, says the model",
     );
   }
+  // 5. a market maker's day, in cents per share: what it collects and what it gives back
+  function maker() {
+    const box = $("c5"),
+      M = RESULTS.maker;
+    if (!M) return;
+    box.innerHTML = "";
+    const small = box.clientWidth < 620,
+      W = small ? 380 : 940,
+      H = small ? 320 : 360,
+      L = 52,
+      T = 26,
+      B = 58,
+      reb = 0.3,
+      A = M.always,
+      p = A.parts,
+      out = p.cross[0] - (0.3 * A.crossed) / A.shares,
+      steps = [
+        [small ? "Gap" : "Half the gap", p.spread[0], "It buys below the middle price and sells above it."],
+        [small ? "Rebate" : "The rebate", reb, "NASDAQ's best published rebate for waiting in line."],
+        [
+          small ? "Run over" : "Run over",
+          p.runover[0],
+          "The price moves against it in the 10 seconds after each trade.",
+        ],
+        [small ? "Holding" : "Holding shares", p.hold[0], "What it holds keeps moving after that."],
+        [small ? "Exit" : "Getting out", out, "Crossing the gap to sell what is left at the end of the day."],
+      ],
+      s = el(box, "svg", { viewBox: `0 0 ${W} ${H}`, role: "group" }),
+      top = Math.max(0.9, steps[0][1] + reb + 0.05),
+      Y = (v) => T + ((top - v) / (top + 0.25)) * (H - T - B),
+      cw = (W - L - 8) / 6;
+    for (const v of [-0.2, 0, 0.2, 0.4, 0.6, 0.8]) {
+      el(s, "line", { x1: L, x2: W - 8, y1: Y(v), y2: Y(v), class: v ? "grid" : "zero" });
+      el(s, "text", { x: L - 8, y: Y(v) + 5, class: "ax", "text-anchor": "end" }, v ? cents(v, 1) : "0");
+    }
+    let at = 0;
+    const bar = (i, a, b, name, v, text, fill) => {
+      const g = el(s, "g", {}),
+        x = L + cw * i + cw * 0.14;
+      el(g, "rect", {
+        x,
+        y: Math.min(Y(a), Y(b)),
+        width: cw * 0.72,
+        height: Math.max(2, Math.abs(Y(a) - Y(b))),
+        fill,
+      });
+      el(
+        g,
+        "text",
+        { x: x + cw * 0.36, y: Math.min(Y(a), Y(b)) - 8, class: "val", "text-anchor": "middle" },
+        cents(v),
+      );
+      el(
+        g,
+        "text",
+        { x: x + cw * 0.36, y: H - B + 26, class: small ? "ax tight" : "ax", "text-anchor": "middle" },
+        name,
+      );
+      hover(g, `${name}: ${cents(v, 3)} a share. ${text}`);
+    };
+    steps.forEach(([name, v, text], i) => {
+      bar(i, at, at + v, name, v, text, v > 0 ? "#2c62b0" : "#d9811b");
+      at += v;
+      if (i < 5)
+        el(s, "line", {
+          x1: L + cw * (i + 0.86),
+          x2: L + cw * (i + 1.14),
+          y1: Y(at),
+          y2: Y(at),
+          class: "zero",
+        });
+    });
+    bar(5, 0, at, small ? "Left" : "What is left", at, "After everything.", "#16302b");
+  }
   $("reb").addEventListener("input", places);
   let w = 0;
   const all = () => {
@@ -250,6 +330,7 @@
     race();
     cost();
     forecast();
+    maker();
   };
   addEventListener("resize", all);
   all();

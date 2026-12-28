@@ -15,7 +15,7 @@
     />
     <meta property="og:image" content="https://emmett-smith.github.io/stand-in-line/screenshots/hall.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
   </head>
   <body>
     <section id="stage">
@@ -32,6 +32,7 @@
           Orders to buy or sell a stock wait in line, first come, first served. Where you stand decides what a
           trade is worth. Take a place and see.
         </p>
+        <a id="also" href="shock/">Next room: Shockwave</a>
       </header>
       <aside id="ticket" hidden>
         <div id="tside"></div>
@@ -80,10 +81,10 @@
     </section>
     <main>
       <section>
-        <h2>The front beat the back on 60 of 60 tries</h2>
+        <h2>The front beat the back on 68 of 68 tries</h2>
         <p>
-          Each try is one stock on one real NASDAQ day, 18 of them from days I kept sealed until the method
-          was fixed. The dots show those 18. A trade starts at a loss, because the people who trade with you
+          Each try is one stock on one real NASDAQ day. The dots show 18 from 2021 and 2025, days I kept sealed
+          until the method was fixed. Eight more from 2026 went the same way. A trade starts at a loss, because the people who trade with you
           often know where the price is going. The exchange pays a small rebate for waiting. Move it and see
           who makes money.
         </p>
@@ -117,8 +118,12 @@
           back.
         </p>
         <p>
-          Another prediction failed. I expected the front to earn money even on a 0.20¢ rebate. On the sealed
-          days it only broke even.
+          Was 2025 the new normal? I predicted it was, then opened three days from 2026. The cost was 0.31¢ (0.29
+          to 0.34), back at the rebate. So that prediction failed, and the theory looks better than I expected.
+        </p>
+        <p>
+          One more failed. I expected the front to earn money even on a 0.20¢ rebate. On the sealed days it only
+          broke even.
         </p>
       </section>
       <section>
@@ -133,12 +138,24 @@
           Used to decide when to join and when to walk away, it beat the best simple rule by 0.009¢ a share
           (0.003 to 0.015). I had predicted a win but expected it to be close. Nearly all of that came at the
           front of the line. There it traded on 18% of orders instead of 52%, and went from about break-even
-          to a small profit.
+          to a small profit. In 2026 the gap was 0.004¢ (−0.009 to 0.014), too small to call a win, so my
+          prediction that it would win again failed.
         </p>
         <p class="note">
           That is with a 0.20¢ rebate. At 0.30¢, where staying pays most of the time, the same model has no
           advantage. These are fractions of a cent on imaginary orders.
         </p>
+      </section>
+      <section id="both">
+        <h2>Stand in both lines all day and you make nothing</h2>
+        <p>If a place in line is worth about nothing, so is a business built on places in line. This market maker
+          stands in both lines all day, always at the back, and trades with whoever comes. On three days in 2026
+          it traded 666,300 shares. It earned the gap and the rebate, then gave all of it back when prices ran
+          past it. What was left came to 0.00¢ a share (−0.14 to 0.09).</p>
+        <div id="c5" class="chart"></div>
+        <p class="note">Cents per share traded, with a 0.30¢ rebate, on eight stock-days. I wrote down three predictions first
+          and all three held: about nothing at 0.30¢, a loss at 0.20¢ (−0.10¢ a share), and no profit from the
+          best of 720 settings I had tuned on earlier days.</p>
       </section>
       <section>
         <h2>How it works</h2>
@@ -207,7 +224,7 @@
     <script src="model.js"></script>
     <script src="scene.js"></script>
     <script src="app.js"></script>
-    <script src="results.js"></script>
-    <script src="charts.js"></script>
+    <script src="results.js?v=2"></script>
+    <script src="charts.js?v=2"></script>
   </body>
 </html>

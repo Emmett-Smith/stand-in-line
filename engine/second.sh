@@ -5,4 +5,4 @@ for d in $DAYS; do ./engine/probe.sh $d 60 0123456789 0 0 -places >/dev/null; ./
 $PY study/second.py; rm -rf data/big/2026-??-??
 mkdir -p data/big/moves; for d in $DAYS; do echo "$d $(./engine/moves raw/$d data/big/moves/$d.bin)"; done
 $PY study/maker/final.py
-$PY study/shock/final.py && $PY study/shock/page.py
+$PY study/shock/final.py && $PY study/shock/page.py && $PY study/page.py

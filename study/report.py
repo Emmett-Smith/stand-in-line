@@ -57,13 +57,6 @@ out["born"] = [
     dict(day=x["f"].split("/")[-2], s=x["f"].split("/")[-1][:-7], n=x["n"], sh=x["sh"]) for x in born
 ]
 json.dump(out, open(f"{ROOT}/data/results_{which}.json", "w"), indent=0)
-allr = {
-    w: json.load(open(f"{ROOT}/data/results_{w}.json"))
-    for w in ("build", "final")
-    if os.path.exists(f"{ROOT}/data/results_{w}.json")
-}
-for w in ("model", "leave", "late"):
-    if os.path.exists(f"{ROOT}/data/results_{w}.json"):
-        allr[w] = json.load(open(f"{ROOT}/data/results_{w}.json"))
-open(f"{ROOT}/web/results.js", "w").write("const RESULTS=" + json.dumps(allr, separators=(",", ":")) + ";\n")
 print(json.dumps({k: v for k, v in out.items() if k != "born"}, indent=0)[:3000])
+
+subprocess.run([sys.executable, f"{ROOT}/study/page.py"], check=True)
