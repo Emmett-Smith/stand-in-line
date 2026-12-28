@@ -1,6 +1,9 @@
 """The page's JavaScript and the study's C++ must see the same line the same way: same simulated day, same moments, same numbers."""
+
 import subprocess, os, sys, numpy as np, json, tempfile, struct
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, R + '/study')
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, R + "/study")
 JS = r"""
 const fs=require('fs'),zlib=require('zlib'),R=process.argv[2],D=process.argv[3];const{Exchange}=require(R+'/web/sim.js'),{Watch}=require(R+'/web/value.js'),F=require(R+'/web/flow.js');
 const N=600000,b=Buffer.alloc(20*N);let i=0,W=null;const base=9.4*3600;
@@ -14,16 +17,40 @@ const step=e.run;let end=5400;while(e.t<end){const[sum,ev]=e.rates();const dt=-M
  const t0=base+e.t; if(t0+0>9*3600+35*60)W.pass(t2-e.t);e.t=t2;if(fire){const u=e.r()*sum;let q=0;while(q<ev.length-1&&ev[q][0]<u)q++;ev[q][1]();W.look(e.t)}}
 if(!want.length)fs.writeFileSync(D+'/S.bin.gz',zlib.gzipSync(b.subarray(0,i*20)));else console.log(JSON.stringify(out));
 """
+
+
 def test_same_numbers():
     from common import ODT, NF, NAMES
+
     with tempfile.TemporaryDirectory() as d:
-        open(d + '/x.js', 'w').write(JS); run = lambda s: subprocess.run(['node', d + '/x.js', R, d], input=s, capture_output=True, text=True, check=True).stdout
-        run('[]'); open(d + '/q', 'wb').write(struct.pack('<QQf', 1, 1, 20000.0))
-        subprocess.run([R + '/engine/sim', 'probe', d + '/S.bin.gz', d + '/q', d + '/o', '20', '4'], check=True, capture_output=True)
-        o = np.fromfile(d + '/o.orders', ODT); x = np.fromfile(d + '/o.states', 'f2').reshape(-1, NF); w = np.fromfile(d + '/o.owner', 'u4')
-        first = np.array([np.flatnonzero(w == i)[0] for i in range(len(o))]); t = o['t0'] / 1e9 - 9.4 * 3600
-        js = json.loads(run(json.dumps([[int(a), int(b), float(c)] for a, b, c in zip(o['side'], o['px'], t)])))
-        ok = [i for i, r in enumerate(js) if r]; a = np.array([js[i] for i in ok]); b = x[first][ok]
-        err = np.abs(a - b); print(len(ok), 'of', len(o), 'moments compared'); print({n: round(float(e), 4) for n, e in zip(NAMES, np.percentile(err, 99, axis=0)) if e > .01})
+        open(d + "/x.js", "w").write(JS)
+        run = lambda s: subprocess.run(
+            ["node", d + "/x.js", R, d], input=s, capture_output=True, text=True, check=True
+        ).stdout
+        run("[]")
+        open(d + "/q", "wb").write(struct.pack("<QQf", 1, 1, 20000.0))
+        subprocess.run(
+            [R + "/engine/sim", "probe", d + "/S.bin.gz", d + "/q", d + "/o", "20", "4"],
+            check=True,
+            capture_output=True,
+        )
+        o = np.fromfile(d + "/o.orders", ODT)
+        x = np.fromfile(d + "/o.states", "f2").reshape(-1, NF)
+        w = np.fromfile(d + "/o.owner", "u4")
+        first = np.array([np.flatnonzero(w == i)[0] for i in range(len(o))])
+        t = o["t0"] / 1e9 - 9.4 * 3600
+        js = json.loads(
+            run(json.dumps([[int(a), int(b), float(c)] for a, b, c in zip(o["side"], o["px"], t)]))
+        )
+        ok = [i for i, r in enumerate(js) if r]
+        a = np.array([js[i] for i in ok])
+        b = x[first][ok]
+        err = np.abs(a - b)
+        print(len(ok), "of", len(o), "moments compared")
+        print({n: round(float(e), 4) for n, e in zip(NAMES, np.percentile(err, 99, axis=0)) if e > 0.01})
         assert len(ok) > 300 and (np.percentile(err, 95, axis=0) < 0.05).all()
-if __name__ == '__main__': test_same_numbers(); print('ok')
+
+
+if __name__ == "__main__":
+    test_same_numbers()
+    print("ok")

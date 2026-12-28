@@ -1,0 +1,86 @@
+# Stand in line
+
+On a stock exchange, orders at the same price wait in line, first come, first served. This project measures what a place in that line is worth, using every order on ten real NASDAQ days.
+
+**[Open it](https://emmett-smith.github.io/stand-in-line/web/)** and take a place yourself (runs in your browser)
+
+![An order joins the line, moves up as people ahead trade or leave, and trades](screenshots/hall.gif)
+
+## What I found
+
+I built the method on six days from 2019. Then I wrote down four predictions, locked the code, and downloaded four new days from 2021 and 2025.
+
+| Prediction, written before opening the new days | Result on the new days | |
+| --- | --- | --- |
+| Joining a new line within 1 ms costs 0.25 to 0.35¢ a share per trade, about NASDAQ's best rebate (0.30¢) | 0.337¢ (0.292 to 0.390) | Held |
+| The front of the line makes money with a 0.20¢ rebate | −0.011¢ per order (−0.038 to 0.018) | **Failed** |
+| The front is worth more than the end, same stock and same moment | +0.068¢ (0.055 to 0.084) | Held |
+| A model that decides when to join and leave beats the best simple rule | +0.009¢ (0.003 to 0.015) | Held |
+
+Ranges are 95%, from resampling whole stock-days. There are 18 stock-days in the test, from 9 stocks.
+
+- **The front beat the end on 60 of 60 stock-days**, 18 of them new.
+- **2025 looks different.** Joining a new line cost 0.40¢ there (0.33 to 0.44), more than the best published rebate. The first prediction held for the four days together, not for each year.
+- **The race lasts 30 microseconds.** On the new days a fresh line was about 15% full after 10 microseconds and 98% full after 30.
+
+![What a trade earned from each place in line](screenshots/places.jpg)
+
+## The model
+
+A place in line is like an American option: you can walk away at any moment. The model is priced the way Longstaff and Schwartz price those options. It works backwards along real paths and learns what staying was worth, using boosted trees written from scratch in C++.
+
+![The model's forecasts against what orders really earned](screenshots/model.jpg)
+
+At the front of the line it traded on 18% of orders instead of 52%, and earned 0.015¢ a share per order instead of roughly nothing. In the middle and at the end, the right answer was almost always not to join, and the simple rule knew that too.
+
+How firm is that win? These checks change one setting and refit nothing.
+
+| Change | Model minus simple rule, ¢ a share |
+| --- | ---: |
+| As planned (0.20¢ rebate, priced after 10 seconds, 1 ms to react) | +0.009 (0.003 to 0.015) |
+| 100 ms to react | +0.008 (0.002 to 0.014) |
+| Priced after 1 second | +0.004 (−0.001 to 0.009) |
+| Priced after 60 seconds | +0.013 (0.004 to 0.022) |
+| No rebate | +0.031 (0.023 to 0.040) |
+| 0.30¢ rebate | −0.002 (−0.008 to 0.003) |
+
+With the biggest rebate the win disappears, because staying in line pays most of the time.
+
+## How it works
+
+1. **Rebuild the line.** NASDAQ publishes sample files with every order, cancel and trade of a day. `engine/book.h` replays them into the exact line at each price. As a check, 99.6% of 659,000 ordinary trades hit the order at the very front.
+2. **Stand in it.** Every 60 seconds an imaginary 100-share order joins at each place. Shares ahead of it fall only when real orders ahead trade or cancel.
+3. **Price the trade.** The middle price 10 seconds later against the price paid, plus the rebate.
+4. **Learn when to leave.** 26 numbers describe each moment: the line ahead and behind, the other side, recent trades, and the QQQ fund's last move.
+
+The hall on the page is a simulated exchange. It copies how often people joined, left and traded in Bank of America stock, given how long the lines were. Over 10,800 orders in it, the front earned 0.053¢ a share more than the end, against 0.068¢ on the new real days. NASDAQ's order data is not in this repository.
+
+## What it leaves out
+
+- The orders are imaginary, so nobody reacts to them. That is fair for 100 shares, not for 100,000.
+- Trades are priced at the middle. Getting out again costs something too.
+- Only stocks with a one-cent gap and long lines count. That is a small part of the market.
+- NASDAQ is one of more than a dozen exchanges. A price can move elsewhere first.
+- Four new days is few. The public files are what there is.
+
+The full plan, with the predictions as written, is in [RULES.md](RULES.md). Not trading advice.
+
+## Run it
+
+```bash
+python3 -m http.server      # then open localhost:8000/web/
+```
+
+To redo the study you need a C++ compiler, Python with NumPy and Numba, and patience: the ten files are large downloads, streamed so that only 28 stocks are kept (about 1.8 GB).
+
+```bash
+make -C engine
+engine/all.sh               # download and keep 28 stocks
+python tests/test_line.py   # a tiny made-up day with a known answer
+python tests/test_gbm.py
+python tests/test_features.py
+engine/final.sh             # score everything
+python study/late.py        # the checks in the second table
+```
+
+Built with AI assistance. Ideas from [Moallemi and Yuan (2016)](https://moallemi.com/ciamac/papers/queue-value-2016.pdf) on what a queue position is worth, [Sandås (2001)](https://doi.org/10.1093/rfs/14.3.705) on the last place breaking even, and [Longstaff and Schwartz (2001)](https://doi.org/10.1093/rfs/14.1.113) on American options. [three.js](https://threejs.org) draws the blocks.
