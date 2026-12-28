@@ -35,13 +35,14 @@ X = best[1] - best[1].mean(0)
 u, s, vt = np.linalg.svd(X, full_matrices=False)
 X = X @ vt.T
 X /= np.abs(X).max(0)
+# use the whole floor: halfway between the true position and evenly spread ranks, which keeps neighbours together
+ranks = np.argsort(np.argsort(X, axis=0), axis=0) / (S - 1) * 2 - 1
+X = 0.45 * X + 0.55 * ranks
 if __name__ == "__main__":
-    near = {SY[i]: [SY[j] for j in np.argsort(-L[i] * off[i])[:4]] for i in range(S)}
-    print("closest by pushes", near)
-    G = P.sum(-1).sum(2)  # everything a move sets off within a second, one step
+    G = P.sum(-1).sum(2)
     print("largest eigenvalue", round(float(np.abs(np.linalg.eigvals(G)).max()), 3))
-    T = np.linalg.inv(np.eye(S) - G)
-    print("whole cascade", {SY[i]: round(float(T[:, i].sum()), 1) for i in np.argsort(-T.sum(0))})
-    others = {SY[i]: round(float(T[:, i].sum() - T[i, i]), 1) for i in np.argsort(-(T.sum(0) - np.diag(T)))}
-    print("in other stocks", others)
-    np.save("/tmp/pb-0967/X.npy", X)
+    r = lambda a, n: [float(f"{x:.{n}g}") for x in np.ravel(a)]
+    near = [[int(j) for j in np.argsort(-L[i])[:3]] for i in range(S)]
+    out = dict(names=SY, at=[r(x, 3) for x in X], busy=[round(float(x)) for x in c], push=r(np.where(P < 2e-5, 0, P), 3), near=near)
+    os.makedirs(f"{ROOT}/web/shock", exist_ok=True)
+    open(f"{ROOT}/web/shock/net.js", "w").write("window.NET=" + json.dumps(out, separators=(",", ":")) + ";\n")
