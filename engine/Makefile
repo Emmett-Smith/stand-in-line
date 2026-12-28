@@ -2,7 +2,7 @@
 CXXFLAGS = -O3 -std=c++17 -march=native -w
 .PHONY: all
 MAKEFLAGS += -r
-all: extract sim gbm born flow clip
+all: extract sim gbm born flow clip moves shock
 extract: extract.c
 	$(CC) -O3 -w -o $@ $< -lz
 gbm: gbm.cpp

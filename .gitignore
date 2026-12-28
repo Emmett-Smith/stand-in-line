@@ -11,3 +11,6 @@ engine/clip
 web/real/
 web/real.html
 LINKEDIN.md
+engine/moves
+engine/shock
+data/shock/*.m
