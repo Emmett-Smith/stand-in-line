@@ -50,3 +50,13 @@ On the four final days the cost of joining a new line rose from 0.29 cents in 20
 5. **The higher cost is here to stay.** Orders joining a new line 1 millisecond after it forms, over the three 2026 days together, lose more than 0.305 cents per filled share before rebate (the best published rebate in 2025), with the whole 95% interval above it.
 6. **The front still wins.** Front minus end, same stock and same moment, is above zero with its interval above zero.
 7. **The model still wins at a 0.20 cent rebate.** Its average over front, middle and end beats the simple rule. The model learned on 2019, seven years earlier, so I would not be surprised if this one fails.
+
+## Standing in both lines, written before the 2026 days were opened
+
+If a place in line is worth about nothing, a market maker who stands in both lines all day should make about nothing too. This one does what a real one does, on real days: 100 shares in each line from 10:00 to 15:50, always joining at the back, a millisecond late on every decision, at most 500 shares held, and it pays to get out of whatever it still holds at the end. It pays 0.30 cents a share when it crosses the gap (`engine/maker.cpp`).
+
+I tried 720 rule settings on the ten opened days (60 stock-days): when to sit out, how long a line to accept, how to lean against what it already holds, when to give up. Always quoting lost $28 a stock-day at a 0.30 cent rebate ($56 to $0), 0.031 cents a share. The best setting made $32, with a range from −$26 to $100. A setting picked on some days and used on the others lost $50.
+
+8. **About nothing, with the best rebate.** Always quoting earns between −0.15 and +0.05 cents a share traded at a 0.30 cent rebate, over the three 2026 days.
+9. **A loss without it.** At 0.20 cents it loses money, with the whole interval below zero.
+10. **Tuning does not rescue it.** The best setting (sit out below 30% of the shares, join lines under half their usual size, hold up to 2,000) does not earn a profit whose whole interval is above zero at a 0.30 cent rebate.

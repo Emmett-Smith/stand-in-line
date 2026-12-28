@@ -9,7 +9,9 @@ r4 = lambda t: [round(float(x), 4) for x in t]
 R = rows(DAYS)
 out = dict(days=DAYS, stockdays=len(R), stocks={d: sorted(r[1] for r in R if r[0] == d) for d in DAYS})
 out["new_line_1ms"] = r4(boot(R, 6, 0, per="fill"))
-out["new_line_by_day"] = {d: r4(boot([r for r in R if r[0] == d], 6, 0, per="fill")) for d in DAYS if any(r[0] == d for r in R)}
+out["new_line_by_day"] = {
+    d: r4(boot([r for r in R if r[0] == d], 6, 0, per="fill")) for d in DAYS if any(r[0] == d for r in R)
+}
 out["front_net"] = r4(boot(R, 0, REBATE))
 out["front_raw"] = r4(boot(R, 0, 0, per="fill"))
 out["end_raw"] = r4(boot(R, 4, 0, per="fill"))
