@@ -42,3 +42,11 @@ A new line counts when the best price improves and the gap is one cent, at most 
 ## The first main score, replaced
 
 Average cents per share per test order starting at the end of the line, model minus the thin-side rule. On building days every simple rule for the end of the line did best by never joining, so this only asked whether the model could beat zero there.
+
+## A second round, written on December 27, 2026, before any 2026 day was downloaded
+
+On the four final days the cost of joining a new line rose from 0.29 cents in 2021 to 0.40 in 2025. Two days in one week of December 2025 are a thin base for that. NASDAQ has also published three days from 2026: May 15, May 18 and June 12. I have not opened them. Same code, same stocks, same rules, no refitting. If a day has no stock that qualifies, it counts as no data.
+
+5. **The higher cost is here to stay.** Orders joining a new line 1 millisecond after it forms, over the three 2026 days together, lose more than 0.305 cents per filled share before rebate (the best published rebate in 2025), with the whole 95% interval above it.
+6. **The front still wins.** Front minus end, same stock and same moment, is above zero with its interval above zero.
+7. **The model still wins at a 0.20 cent rebate.** Its average over front, middle and end beats the simple rule. The model learned on 2019, seven years earlier, so I would not be surprised if this one fails.
