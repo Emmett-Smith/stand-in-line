@@ -10,7 +10,7 @@
 <section id="stage">
   <div id="view"><canvas id="gl" aria-label="3D view of two lines of orders, buyers on the left and sellers on the right"></canvas>
   <div id="tags" aria-hidden="true"></div></div>
-  <header><h1>Stand in line</h1><p>Orders to buy or sell a stock wait in line. The front of the line makes money. The back loses it. Take a place and see.</p></header>
+  <header><h1>Stand in line</h1><p>Orders to buy or sell a stock wait in line, first come, first served. Where you stand decides what a trade is worth. Take a place and see.</p></header>
   <aside id="ticket" hidden>
     <div id="tside"></div>
     <div class="big"><b id="tahead"></b><span id="taheadw"></span></div>
@@ -31,20 +31,21 @@
   </div></div>
 </section>
 <main>
-  <section><h2>What a trade earns, by where you stood</h2>
-    <p>Every imaginary order here stood in a real line on a real NASDAQ day. A trade usually starts at a loss, because the people who trade with you often know where the price is going. The exchange pays you back a small rebate for waiting. Move it and see who makes money.</p>
-    <label class="rebate">Rebate <input type="range" id="reb" min="0" max="35" value="20"> <output id="rebv"></output></label>
+  <section><h2>The front beat the back on 60 of 60 tries</h2>
+    <p>Each try is one stock on one real NASDAQ day, 18 of them from days I kept sealed until the method was fixed. The dots show those 18. A trade starts at a loss, because the people who trade with you often know where the price is going. The exchange pays a small rebate for waiting. Move it and see who makes money.</p>
+    <label class="rebate">Rebate <input type="range" id="reb" min="0" max="45" value="30"> <output id="rebv"></output></label>
     <div id="c1" class="chart"></div>
     <p class="note" id="n1"></p></section>
   <section><h2>The race is over in 30 millionths of a second</h2>
-    <p>When the price moves, a new line forms. For ten microseconds almost nobody is in it. Then everyone arrives at once. Light covers about 9 kilometres in the time it takes to fill.</p>
+    <p>When the price moves, a new line forms. For ten microseconds almost nobody is in it. Then everyone arrives at once. Light covers about 9 kilometres in that time. In 2019 a typical line was 71% full by then. In 2021 and 2025 it was 98% full.</p>
     <div id="c2" class="chart"></div>
     <p class="note">Each thin line is one stock on one day. The thick line is the middle one. 100% is the line's size after 1 millisecond.</p></section>
-  <section id="pred"><h2>People keep joining until the last place is worth nothing</h2><div id="c3" class="chart"></div><p id="ptext"></p></section>
+  <section id="pred"><h2>People keep joining until the last place is worth nothing</h2><div id="c3" class="chart"></div><p id="ptext">Before opening the sealed days I predicted that joining a new line within a millisecond would cost 0.25 to 0.35¢ a share, right around the best rebate NASDAQ pays. It cost 0.34¢ (0.29 to 0.39), so the prediction passed. The years disagree, though: in 2025 it cost 0.40¢, more than any rebate gives back.</p>
+    <p>Another prediction failed. I expected the front to earn money even on a 0.20¢ rebate. On the sealed days it only broke even.</p></section>
   <section><h2>How it works</h2><div class="cols">
-    <div><h3>Rebuild the line</h3><p>NASDAQ publishes sample files with every order, cancel and trade of a day. Replaying them gives the exact line at every price. As a check, every one of the ordinary trades hit the order at the very front.</p></div>
+    <div><h3>Rebuild the line</h3><p>NASDAQ publishes sample files with every order, cancel and trade of a day. Replaying them gives the exact line at every price. As a check, 99.6% of 659,000 ordinary trades hit the order at the very front.</p></div>
     <div><h3>Stand in it</h3><p>An imaginary 100-share order joins at a chosen place. It moves up only when someone ahead really trades or leaves. It trades after 100 more shares go through behind it, or when the price goes past it.</p></div>
-    <div><h3>Price the place</h3><p>A place in line is like an American option: you can walk away at any moment. The model learns, from real paths, what staying is worth in each situation, the same way banks price those options.</p></div>
+    <div><h3>Price the place</h3><p>A place in line is like an American option: you can walk away at any moment. The model learns from real paths what staying is worth, the way banks price those options. On the sealed days, every step up in its forecast really did earn more. LEAVE</p></div>
     <div><h3>The hall above is simulated</h3><p>It copies how often people joined, left and traded in Bank of America stock on real days, given how long the lines were. NASDAQ's own order data is not on this page.</p></div>
   </div></section>
   <section><h2>What this leaves out</h2><ul id="limits">
