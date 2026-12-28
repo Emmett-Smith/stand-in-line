@@ -8,7 +8,7 @@ On a stock exchange, orders at the same price wait in line, first come, first se
 
 ## What I found
 
-I built the method on six days from 2019. Then I wrote down four predictions, locked the code, and downloaded four new days from 2021 and 2025.
+I built the method on six days from 2019. Then I wrote down four predictions, downloaded four new days from 2021 and 2025, and locked the code before opening them.
 
 | Prediction, written before opening the new days | Result on the new days | |
 | --- | --- | --- |
